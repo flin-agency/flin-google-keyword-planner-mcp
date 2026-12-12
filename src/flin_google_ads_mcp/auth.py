@@ -154,7 +154,7 @@ def build_authorization_url(
         "response_type": "code",
         "scope": GOOGLE_ADS_SCOPE,
         "access_type": "offline",
-        "prompt": "consent",
+        "prompt": "select_account consent",
     }
     if state:
         params["state"] = state.strip()

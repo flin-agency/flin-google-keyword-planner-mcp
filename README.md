@@ -12,7 +12,7 @@ Die Keyword-Tools lesen Daten und verändern keine Kampagnen.
 3. Die Pflichtfelder aus dem Passwortmanager eintragen. Die Werte erhältst du vom
    zuständigen Administrator; keine Zugangsdaten in den Chat kopieren.
 4. Claude bitten: **«Starte `google_ads_start_local_oauth_flow`.»**
-   Den Google-Link öffnen, das berechtigte Konto wählen und den Zugriff genehmigen.
+   Den ausgegebenen Google-Link selbst öffnen oder ins gewünschte Browserprofil auf diesem Computer kopieren. Das berechtigte Google-Konto wählen und den Zugriff genehmigen; der MCP öffnet den Browser nicht selbst.
 5. **«Rufe `connection_status` auf.»** Das prüft die lokale Einrichtung ohne
    Google-Abfrage. Für einen echten Zugriffstest anschliessend ausdrücklich:
    **«Prüfe mit `keyword_historical_metrics` das Keyword Wandern, Sprache Deutsch
@@ -257,9 +257,9 @@ Restart Claude Desktop after config changes.
 After Claude has loaded the MCP, ask it to run:
 
 1. `google_ads_start_local_oauth_flow`
-2. Open the returned `authorization_url` in your browser and approve Google Ads access.
+2. Open or copy the returned `authorization_url` into the browser profile you want to use **on the same computer**. Google prompts you to choose the account; approve Google Ads access. The MCP does not launch the browser.
 3. After the browser shows the local completion page, run `google_ads_oauth_status`.
-4. Run the keyword tools once `token_available` is `true`.
+4. Run the keyword tools once the latest OAuth attempt shows `status=complete` and `token_available=true`. Do not paste the local callback URL or code into chat.
 
 The default redirect URI is `http://localhost:8080/`. If your Google OAuth client uses a different loopback redirect URI, pass it to `google_ads_start_local_oauth_flow`.
 

@@ -67,7 +67,7 @@ def test_build_authorization_url_requests_offline_google_ads_access() -> None:
     assert params["scope"] == [GOOGLE_ADS_SCOPE]
     assert "include_granted_scopes" not in params
     assert params["access_type"] == ["offline"]
-    assert params["prompt"] == ["consent"]
+    assert params["prompt"] == ["select_account consent"]
     assert params["state"] == ["csrf-token"]
 
 
@@ -273,6 +273,45 @@ def test_start_local_authorization_flow_exchanges_callback_code() -> None:
     assert status["status"] == "complete"
     assert status["token_available"] is True
     assert get_effective_refresh_token(_settings()) == "callback-refresh-token"
+
+
+def test_mcp_local_oauth_tool_returns_link_without_opening_browser(monkeypatch):
+    import webbrowser
+    from unittest.mock import Mock
+
+    from flin_google_ads_mcp import auth, server
+
+    browser_open = Mock(side_effect=AssertionError("OAuth tool must not open a browser"))
+    for name in ("open", "open_new", "open_new_tab"):
+        monkeypatch.setattr(webbrowser, name, browser_open)
+    monkeypatch.setattr(server, "load_settings", _settings)
+    def exchange(payload):
+        assert payload["code"] == "callback-code"
+        assert payload["code_verifier"]
+        return {"refresh_token": "private-test-refresh"}
+
+    monkeypatch.setattr(auth, "_request_google_token", exchange)
+    result = server.google_ads_start_local_oauth_flow("http://127.0.0.1:0/")
+    assert result["ok"]
+    assert server.google_ads_oauth_status()["status"] == "pending"
+    url = urlparse(result["authorization_url"])
+    assert (url.scheme, url.hostname) == ("https", "accounts.google.com")
+    params = parse_qs(url.query)
+    assert params["prompt"] == ["select_account consent"]
+    assert params["scope"] == [GOOGLE_ADS_SCOPE]
+    assert params["code_challenge_method"] == ["S256"]
+    assert "client-secret" not in str(result)
+    browser_open.assert_not_called()
+
+    callback = f"{result['redirect_uri']}?state={params['state'][0]}&code=callback-code"
+    with urlopen(callback, timeout=5) as response:
+        assert response.status == 200
+        assert b"Authentication complete" in response.read()
+
+    status = server.google_ads_oauth_status()
+    assert status["status"] == "complete"
+    assert status["token_available"] is True
+    assert "private-test-refresh" not in str(status)
 
 
 def test_token_file_is_private_and_corrupt_shapes_are_ignored(tmp_path, monkeypatch):

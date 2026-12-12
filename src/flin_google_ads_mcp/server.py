@@ -147,7 +147,7 @@ def google_ads_authorization_url(
             "authorization_url": authorization_url,
             "redirect_uri": redirect_uri,
             "next_step": (
-                "Open authorization_url, approve access, then copy the code query "
+                "Open authorization_url yourself, choose the Google account, approve access, then copy the code query "
                 "parameter from the redirected URL into google_ads_exchange_authorization_code."
             ),
         }
@@ -187,7 +187,7 @@ def google_ads_exchange_authorization_code(
 def google_ads_start_local_oauth_flow(
     redirect_uri: str = DEFAULT_REDIRECT_URI,
 ) -> dict[str, Any]:
-    """Start a local OAuth callback server and return the Google consent URL."""
+    """Return a Google account-selection URL for the user to open manually; never launch a browser."""
     try:
         settings = load_settings()
         flow = start_local_authorization_flow(
@@ -198,8 +198,9 @@ def google_ads_start_local_oauth_flow(
             "ok": True,
             **flow,
             "next_step": (
-                "Open authorization_url in your browser. After Google redirects back "
-                "to the local callback, run google_ads_oauth_status."
+                "Open or copy authorization_url into the browser profile you want to use on this computer. "
+                "Choose the Google account with Ads access and approve. The MCP does not launch a browser. "
+                "After the local success page appears, run google_ads_oauth_status. Do not paste the callback URL or code into chat."
             ),
         }
     except Exception as exc:

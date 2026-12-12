@@ -10,7 +10,7 @@
    Customer ID ein. Bei einem Managerkonto zusätzlich die Login Customer ID.
    Die Anmeldung erfolgt anschliessend im Browser; alte Tokens werden nicht übernommen.
 5. Bitte Claude: «Starte `google_ads_start_local_oauth_flow` für Google Ads.»
-   Öffne den ausgegebenen Google-Link, melde dich an und genehmige den Zugriff.
+   Öffne den ausgegebenen Google-Link selbst oder kopiere ihn ins gewünschte Browserprofil auf demselben Mac. Wähle das berechtigte Google-Konto und genehmige den Zugriff. Der MCP öffnet keinen Browser und übernimmt den lokalen Rückruf automatisch.
    Danach zeigt `connection_status` die lokale Einrichtung und laufende Serverversion.
    `google_ads_oauth_status` bleibt als bisheriger OAuth-Status erhalten; keines
    dieser Tools bestätigt die aktuellen Google-Ads-Kontoberechtigungen.
